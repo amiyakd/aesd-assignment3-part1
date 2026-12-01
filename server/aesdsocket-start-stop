@@ -1,0 +1,36 @@
+#!/bin/sh
+
+DAEMON=${AESDSOCKET_DAEMON:-/usr/bin/aesdsocket}
+
+case "$1" in
+    start)
+        echo "Starting aesdsocket"
+        if start-stop-daemon --start --quiet --exec "$DAEMON" -- -d; then
+            exit 0
+        else
+            echo "Failed to start aesdsocket"
+            exit 1
+        fi
+        ;;
+
+    stop)
+        echo "Stopping aesdsocket"
+        if start-stop-daemon --stop --quiet --exec "$DAEMON" --signal TERM; then
+            exit 0
+        else
+            echo "Failed to stop aesdsocket"
+            exit 1
+        fi
+        ;;
+
+    restart)
+        "$0" stop
+        sleep 1
+        "$0" start
+        ;;
+
+    *)
+        echo "Usage: $0 {start|stop|restart}"
+        exit 1
+        ;;
+esac
